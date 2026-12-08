@@ -97,10 +97,6 @@ export function Screen({ children, cta, backTo, backLabel, backState }) {
   );
 }
 
-function fillDigits(value, length) {
-  return value.replace(/\D/g, "").slice(0, length).padEnd(length, " ");
-}
-
 export function CodeBoxes({ value, onChange, labelledBy, length = 6 }) {
   const inputRef = useRef(null);
   const code = value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, length);
@@ -160,45 +156,25 @@ export function CodeBoxes({ value, onChange, labelledBy, length = 6 }) {
   );
 }
 
+function formatPhoneDisplay(digits) {
+  const d = digits.replace(/\D/g, "").slice(0, 10);
+  if (d.length === 0) return "";
+  if (d.length < 4) return `(${d}`;
+  if (d.length < 7) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
+  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+}
+
 export function PhoneField({ country, phone, onCountry, onPhone }) {
-  const refs = useRef([]);
-  const digits = fillDigits(phone, 10).split("");
+  const digits = phone.replace(/\D/g, "").slice(0, 10);
+  const display = formatPhoneDisplay(digits);
 
-  function commit(nextDigits, focusIndex) {
-    onPhone(nextDigits.join("").trim());
-    if (focusIndex !== undefined) refs.current[focusIndex]?.focus();
+  function onPhoneInput(event) {
+    const cleaned = event.target.value.replace(/\D/g, "").slice(0, 10);
+    onPhone(cleaned);
   }
-
-  function onDigitChange(index, raw) {
-    const cleaned = raw.replace(/\D/g, "");
-    const next = digits.slice();
-    if (!cleaned) {
-      next[index] = "";
-      commit(next);
-      return;
-    }
-    cleaned.split("").forEach((char, offset) => {
-      if (index + offset < 10) next[index + offset] = char;
-    });
-    commit(next, Math.min(index + cleaned.length, 9));
-  }
-
-  function onKeyDown(index, event) {
-    if (event.key === "Backspace" && !digits[index] && index > 0) {
-      const next = digits.slice();
-      next[index - 1] = "";
-      commit(next, index - 1);
-    }
-  }
-
-  const groups = [
-    [0, 1, 2],
-    [3, 4, 5],
-    [6, 7, 8, 9],
-  ];
 
   return (
-    <div className="phone-row">
+    <div className="phone-row phone-row-formatted">
       <label className="country">
         <Caret />
         <select
@@ -211,28 +187,16 @@ export function PhoneField({ country, phone, onCountry, onPhone }) {
           <option value="+1">+1</option>
         </select>
       </label>
-      {groups.map((group, groupIndex) => (
-        <span key={group[0]} style={{ display: "contents" }}>
-          {groupIndex > 0 ? <Dash /> : null}
-          <span className="group">
-            {group.map((index) => (
-              <input
-                key={index}
-                ref={(node) => {
-                  refs.current[index] = node;
-                }}
-                className="digit"
-                inputMode="numeric"
-                aria-label={`Phone digit ${index + 1}`}
-                maxLength={1}
-                value={digits[index].trim()}
-                onChange={(event) => onDigitChange(index, event.target.value)}
-                onKeyDown={(event) => onKeyDown(index, event)}
-              />
-            ))}
-          </span>
-        </span>
-      ))}
+      <input
+        className="phone-formatted"
+        type="tel"
+        inputMode="numeric"
+        autoComplete="tel-national"
+        aria-label="Phone number"
+        placeholder="(555) 123-4567"
+        value={display}
+        onChange={onPhoneInput}
+      />
     </div>
   );
 }
@@ -262,7 +226,17 @@ export function MessageList({ messages, showFrom = false, onToggle }) {
               {!showFrom && message.unread ? <UnreadDot /> : null}
             </div>
             <h2 className="subject">{message.subject}</h2>
-            <p className="msg-body">{message.body}</p>
+            {message.address ? <p className="msg-address">{message.address}</p> : null}
+            <p className="msg-body">
+              {message.address
+                ? message.body.replace(`${message.address}\n\n`, "")
+                : message.body}
+            </p>
+            {message.mapsUrl ? (
+              <a className="maps-link" href={message.mapsUrl} target="_blank" rel="noreferrer">
+                Open in Maps
+              </a>
+            ) : null}
           </article>
         );
 

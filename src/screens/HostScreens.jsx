@@ -1,9 +1,8 @@
 import { useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { hostEvents } from "../data";
 import { CURRENCIES, formatStamp, useApp } from "../state";
 import posterUrl from "../assets/afterparty-poster.jpg";
-import { MessageList, PrimaryButton, Screen, useGlassEnter } from "../components/ui";
+import { Caret, MessageList, PrimaryButton, Screen, useGlassEnter } from "../components/ui";
 
 const EVENT_THUMBS = {
   afterparty: posterUrl,
@@ -147,7 +146,132 @@ export function DashboardScreen() {
         <button className="row" type="button" onClick={() => navigate("/comms")}>
           Message ticket holders
         </button>
+        <button className="row" type="button" onClick={() => navigate("/invites")}>
+          Invite codes
+        </button>
       </div>
+    </Screen>
+  );
+}
+
+export function InvitesScreen() {
+  const { inviteCodes, generateInviteCode, eventsByStatus } = useApp();
+  const upcoming = eventsByStatus.upcoming;
+  const [eventId, setEventId] = useState(upcoming[0]?.id || "");
+  const [copiedId, setCopiedId] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [batchCount, setBatchCount] = useState("1");
+  const selectedId = upcoming.some((event) => event.id === eventId) ? eventId : upcoming[0]?.id || "";
+  const selectedEvent = upcoming.find((event) => event.id === selectedId);
+  const visible = inviteCodes.filter((invite) => invite.eventId === selectedId);
+
+  function onGenerate() {
+    if (!selectedId) return;
+    const count = Math.max(1, Math.min(50, Math.floor(Number(batchCount) || 1)));
+    setBatchCount(String(count));
+    generateInviteCode(selectedId, count);
+    setCopiedId("");
+  }
+
+  async function copyCode(invite) {
+    if (!navigator.clipboard?.writeText) return;
+    try {
+      await navigator.clipboard.writeText(invite.code);
+      setCopiedId(invite.id);
+    } catch {
+      setCopiedId("");
+    }
+  }
+
+  return (
+    <Screen backTo="/host">
+      <h1 className="screen-title">Invite codes</h1>
+      <p className="screen-hint">
+        Generate invites for upcoming events only. Reschedule a past event first if you need new
+        codes for it.
+      </p>
+      {upcoming.length === 0 ? (
+        <p className="empty-copy">No upcoming events. Reschedule a past show from Events.</p>
+      ) : (
+        <>
+          <div className="invite-event-field">
+            <span className="field-label" id="invite-event-label">
+              Upcoming event
+            </span>
+            <div className="invite-event-control">
+              <button
+                className={pickerOpen ? "invite-event-trigger is-open" : "invite-event-trigger"}
+                type="button"
+                aria-labelledby="invite-event-label"
+                aria-expanded={pickerOpen}
+                aria-haspopup="listbox"
+                onClick={() => setPickerOpen((open) => !open)}
+              >
+                <span className="invite-event-value">{selectedEvent?.name || "Choose an event"}</span>
+                <Caret />
+              </button>
+              {pickerOpen ? (
+                <div className="invite-event-menu" role="listbox" aria-labelledby="invite-event-label">
+                  {upcoming.map((event) => (
+                    <button
+                      key={event.id}
+                      className={
+                        event.id === selectedId
+                          ? "invite-event-option is-selected"
+                          : "invite-event-option"
+                      }
+                      type="button"
+                      role="option"
+                      aria-selected={event.id === selectedId}
+                      onClick={() => {
+                        setEventId(event.id);
+                        setPickerOpen(false);
+                      }}
+                    >
+                      {event.name}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </div>
+          <div className="invite-actions">
+            <PrimaryButton onClick={onGenerate}>Generate New Code</PrimaryButton>
+            <label className="invite-batch">
+              <span className="invite-batch-label">Qty</span>
+              <input
+                className="invite-batch-input"
+                type="number"
+                inputMode="numeric"
+                min="1"
+                max="50"
+                value={batchCount}
+                aria-label="Number of codes to generate"
+                onChange={(event) => setBatchCount(event.target.value)}
+              />
+            </label>
+          </div>
+          <div className="invite-list">
+            {visible.length === 0 ? (
+              <p className="empty-copy">No invites for this event yet.</p>
+            ) : (
+              visible.map((invite) => (
+                <button
+                  className="invite-row"
+                  type="button"
+                  key={invite.id}
+                  onClick={() => copyCode(invite)}
+                >
+                  <span className="invite-code">{invite.code}</span>
+                  <span className="invite-meta">
+                    {copiedId === invite.id ? "Copied" : invite.createdAt}
+                  </span>
+                </button>
+              ))
+            )}
+          </div>
+        </>
+      )}
     </Screen>
   );
 }
@@ -172,8 +296,9 @@ function EventTabs({ tab, setTab }) {
 }
 
 export function EventsScreen() {
+  const { eventsByStatus, rescheduleEvent } = useApp();
   const [tab, setTab] = useState("upcoming");
-  const events = hostEvents[tab];
+  const events = eventsByStatus[tab];
   return (
     <Screen backTo="/host">
       <h1 className="screen-title">Events</h1>
@@ -191,6 +316,18 @@ export function EventsScreen() {
               <span>{event.attendees.toLocaleString("en-US")} attendees</span>
               <span>{event.revenue} revenue</span>
             </div>
+            {tab === "past" ? (
+              <button
+                className="event-reschedule"
+                type="button"
+                onClick={() => {
+                  rescheduleEvent(event.id);
+                  setTab("upcoming");
+                }}
+              >
+                Reschedule
+              </button>
+            ) : null}
           </article>
         ))}
       </div>
@@ -265,10 +402,10 @@ export function FinanceScreen() {
 
 export function SendCommsScreen() {
   const navigate = useNavigate();
-  const { messages } = useApp();
+  const { messages, eventsByStatus } = useApp();
   const [tab, setTab] = useState("upcoming");
-  const events = hostEvents[tab];
-  const firstUpcoming = hostEvents.upcoming[0];
+  const events = eventsByStatus[tab];
+  const firstUpcoming = eventsByStatus.upcoming[0];
   return (
     <Screen
       backTo="/host"
@@ -298,15 +435,15 @@ export function SendCommsScreen() {
   );
 }
 
-function findEvent(id) {
-  return [...hostEvents.past, ...hostEvents.upcoming].find((event) => event.id === id);
+function findEvent(id, eventsByStatus) {
+  return [...eventsByStatus.past, ...eventsByStatus.upcoming].find((event) => event.id === id);
 }
 
 export function CommThreadScreen() {
   const { eventId } = useParams();
   const navigate = useNavigate();
-  const { messages } = useApp();
-  const event = findEvent(eventId);
+  const { messages, eventsByStatus } = useApp();
+  const event = findEvent(eventId, eventsByStatus);
   const thread = messages.filter((message) => message.eventId === eventId);
 
   if (!event) return null;

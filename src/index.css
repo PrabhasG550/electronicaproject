@@ -26,7 +26,7 @@
   color: #000;
   background: #ececec;
   font-family: Continuum, "Avenir Next", "Segoe UI", sans-serif;
-  font-weight: 300;
+  font-weight: 500;
   font-synthesis: none;
   line-height: normal;
   color-scheme: light;
@@ -133,8 +133,8 @@ button {
   margin: 8px 24px 0;
   text-align: center;
   font-size: 13px;
-  font-weight: 300;
-  color: #666;
+  font-weight: 500;
+  color: #222;
 }
 
 .back {
@@ -164,7 +164,7 @@ button {
   border: 1px solid #000;
   background: transparent;
   font-size: 12px;
-  font-weight: 300;
+  font-weight: 500;
   color: #000;
 }
 
@@ -199,7 +199,7 @@ button {
   margin-top: 0;
   text-align: center;
   font-size: 14px;
-  color: #666;
+  color: #222;
 }
 
 .cta {
@@ -212,7 +212,7 @@ button {
   border-radius: 0;
   background: transparent;
   font-size: 16px;
-  font-weight: 300;
+  font-weight: 500;
 }
 
 .home-code {
@@ -229,12 +229,43 @@ button {
 .field-label {
   margin: 0;
   font-size: 16px;
+  font-weight: 500;
+}
+
+.home-code .home-code-help {
+  font-size: 20px;
   font-weight: 300;
 }
 
-.home-code p {
+.home-code-help {
+  margin: 0;
+  max-width: 320px;
+  text-align: center;
   font-size: 20px;
   font-weight: 300;
+  line-height: 1.3;
+  color: #000;
+}
+
+.home-no-code {
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: #000;
+  text-decoration: underline;
+}
+
+.home-no-code-detail {
+  margin: 0;
+  max-width: 280px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #222;
 }
 
 .code-row,
@@ -271,7 +302,7 @@ button {
   background: transparent;
   text-align: center;
   font-size: 13px;
-  font-weight: 300;
+  font-weight: 500;
   pointer-events: none;
 }
 
@@ -400,7 +431,7 @@ button {
   background: transparent;
   padding: 0;
   font-size: 14px;
-  font-weight: 300;
+  font-weight: 500;
 }
 
 .area-input {
@@ -413,7 +444,7 @@ button {
 }
 
 .required {
-  color: #888;
+  color: #444;
   font-size: 11px;
 }
 
@@ -426,20 +457,46 @@ button {
   margin: 0;
   color: #f00;
   font-size: 11px;
-  font-weight: 300;
+  font-weight: 500;
 }
 
 .hint {
   margin: 8px 0 0;
-  color: #888;
-  font-size: 11px;
-  font-weight: 300;
+  color: #333;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .phone-row {
   width: max-content;
   max-width: 100%;
   gap: 6px;
+}
+
+.phone-row-formatted {
+  width: 100%;
+  max-width: 100%;
+  gap: 10px;
+}
+
+.phone-formatted {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  max-width: 220px;
+  height: 36px;
+  padding: 0 0 6px;
+  border: 0;
+  border-bottom: 1px solid #000;
+  border-radius: 0;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.field-error {
+  margin-top: 8px;
 }
 
 .country {
@@ -461,7 +518,7 @@ button {
   border-radius: 0;
   background: transparent;
   font-size: 13px;
-  font-weight: 300;
+  font-weight: 500;
 }
 
 .digit {
@@ -475,7 +532,7 @@ button {
   background: transparent;
   text-align: center;
   font-size: 13px;
-  font-weight: 300;
+  font-weight: 500;
 }
 
 .phone-row .group {
@@ -539,6 +596,22 @@ button {
   justify-content: flex-start;
 }
 
+.event-cta-stack {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.event-comms-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  color: #000;
+  text-decoration: underline;
+}
+
 .event-title {
   width: 100%;
   margin: 0;
@@ -558,9 +631,9 @@ button {
 .event-lineup {
   margin: 0;
   font-size: 14px;
-  font-weight: 300;
+  font-weight: 500;
   line-height: 1.4;
-  color: #444;
+  color: #111;
 }
 
 .event-lineup {
@@ -576,8 +649,9 @@ button {
 .event-copy p {
   margin: 0;
   font-size: 15px;
-  font-weight: 300;
+  font-weight: 500;
   line-height: 1.45;
+  color: #111;
   white-space: pre-wrap;
 }
 
@@ -599,71 +673,239 @@ button {
   margin-top: 10px;
 }
 
-.door-ticket {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.ticket-details {
   width: min(560px, calc(100% - 48px));
-  min-height: 168px;
   margin: 20px auto;
-  padding: 18px 20px;
+  padding: 18px 20px 20px;
   border: 1px solid #000;
-  text-align: center;
   box-sizing: border-box;
 }
 
-.door-ticket + .comm-events,
-.door-ticket + .thread-empty {
+.ticket-details + .comm-events,
+.ticket-details + .thread-empty {
   margin-top: 0;
 }
 
-.door-ticket-label {
+.ticket-details-label {
   margin: 0;
-  font-size: 13px;
-  font-weight: 300;
-  color: #666;
+  font-size: 12px;
+  font-weight: 500;
+  color: #333;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
-.door-ticket-event {
-  margin: 10px 0 0;
-  font-size: 16px;
+.ticket-details-event {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1.25;
+}
+
+.ticket-details-list {
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.ticket-details-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 10px 12px;
+  padding: 10px 0;
+  border-top: 1px solid #ddd;
+}
+
+.ticket-details-row dt {
+  margin: 0;
+  font-size: 12px;
   font-weight: 500;
-  line-height: 1.15;
+  color: #333;
 }
 
-.door-ticket-grow {
-  flex: 1 1 0;
+.ticket-details-row dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #111;
+}
+
+.ticket-details-code {
+  font-size: 20px;
+  font-weight: 300;
+  letter-spacing: 0.16em;
+}
+
+.ticket-details-maps {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #000;
+  text-decoration: underline;
+}
+
+.ticket-details-door {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #000;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.35;
+}
+
+.ticket-details-buy {
+  display: block;
   width: 100%;
-  min-height: 16px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid #000;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: center;
 }
 
-.door-ticket-code {
+.invite-event-field {
+  width: min(560px, calc(100% - 48px));
+  margin: 24px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.invite-event-control {
+  position: relative;
+  z-index: 4;
+}
+
+.invite-event-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #000;
+  background: #fff;
+  text-align: left;
+}
+
+.invite-event-value {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.35;
+}
+
+.invite-event-trigger svg {
+  flex: none;
+  transition: transform 0.15s ease;
+}
+
+.invite-event-trigger.is-open svg {
+  transform: rotate(180deg);
+}
+
+.invite-event-menu {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
+  right: 0;
+  border: 1px solid #000;
+  border-top: 0;
+  background: #fff;
+}
+
+.invite-event-option {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-bottom: 1px solid #e5e5e5;
+  background: #fff;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.35;
+}
+
+.invite-event-option:last-child {
+  border-bottom: 0;
+}
+
+.invite-event-option.is-selected {
+  background: #f3f3f3;
+}
+
+.invite-event-option:hover {
+  background: #f7f7f7;
+}
+
+.invite-actions {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 auto;
-  height: 24px;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
+  gap: 14px;
+  margin: 28px 24px 0;
 }
 
-.door-ticket-code span {
-  display: block;
-  font-size: 28px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  line-height: 1;
+.invite-batch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.door-ticket-hint {
-  margin: 0;
+.invite-batch-label {
   font-size: 13px;
   font-weight: 300;
-  line-height: 1.15;
-  color: #666;
+  color: #333;
+}
+
+.invite-batch-input {
+  width: 52px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid #000;
+  background: #fff;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 300;
+}
+
+.invite-list {
+  width: min(560px, 100%);
+  margin: 28px auto 0;
+  padding: 0 0 40px;
+  border-top: 1px solid #000;
+}
+
+.invite-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 24px;
+  border: 0;
+  border-bottom: 1px solid #000;
+  background: transparent;
+  text-align: left;
+}
+
+.invite-code {
+  font-size: 18px;
+  font-weight: 300;
+  letter-spacing: 0.12em;
+}
+
+.invite-meta {
+  font-size: 12px;
+  font-weight: 300;
+  color: #333;
+  white-space: nowrap;
 }
 
 @media (min-width: 900px) {
@@ -706,7 +948,7 @@ button {
   justify-content: space-between;
   gap: 12px;
   font-size: 16px;
-  font-weight: 300;
+  font-weight: 500;
 }
 
 .split + .split {
@@ -730,7 +972,7 @@ button {
 .total {
   margin: 0;
   font-size: 16px;
-  font-weight: 300;
+  font-weight: 500;
   line-height: 1;
 }
 
@@ -764,7 +1006,7 @@ button {
   border-top: 0;
   text-align: left;
   font-size: 15px;
-  font-weight: 300;
+  font-weight: 500;
 }
 
 .stats {
@@ -784,13 +1026,13 @@ button {
 
 .stat span {
   font-size: 12px;
-  font-weight: 300;
-  color: #666;
+  font-weight: 500;
+  color: #333;
 }
 
 .stat strong {
   font-size: 20px;
-  font-weight: 300;
+  font-weight: 500;
 }
 
 .menu {
@@ -812,7 +1054,7 @@ button {
   background: transparent;
   padding: 0;
   font-size: 15px;
-  font-weight: 300;
+  font-weight: 500;
   text-align: center;
 }
 
@@ -877,8 +1119,19 @@ button {
   margin: 0;
   max-width: 220px;
   font-size: 14px;
-  font-weight: 300;
+  font-weight: 500;
   line-height: 1.35;
+}
+
+.event-reschedule {
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: #000;
+  text-decoration: underline;
 }
 
 .meta {
@@ -888,8 +1141,8 @@ button {
   flex-wrap: wrap;
   gap: 6px 14px;
   font-size: 12px;
-  font-weight: 300;
-  color: #666;
+  font-weight: 500;
+  color: #222;
 }
 
 @media (min-width: 900px) {
@@ -915,7 +1168,7 @@ button {
   padding: 14px 24px;
   text-align: center;
   font-size: 15px;
-  font-weight: 300;
+  font-weight: 500;
 }
 
 .finance-currency {
@@ -931,7 +1184,7 @@ button {
   border: 1px solid #000;
   background: #fff;
   font-size: 15px;
-  font-weight: 300;
+  font-weight: 500;
 }
 
 .finance-action {
@@ -952,8 +1205,8 @@ button {
   margin: 16px auto 0;
   text-align: center;
   font-size: 14px;
-  font-weight: 300;
-  color: #444;
+  font-weight: 500;
+  color: #222;
 }
 
 .finance-gap {
@@ -970,7 +1223,7 @@ button {
   border: 1px solid #000;
   background: transparent;
   font-size: 16px;
-  font-weight: 300;
+  font-weight: 500;
   text-align: center;
 }
 
@@ -978,8 +1231,8 @@ button {
   margin: 16px 0 0;
   text-align: center;
   font-size: 14px;
-  font-weight: 300;
-  color: #666;
+  font-weight: 500;
+  color: #222;
 }
 
 .event-summary {
@@ -1024,21 +1277,21 @@ button {
 .comm-event-title {
   margin: 0;
   font-size: 15px;
-  font-weight: 300;
+  font-weight: 500;
   line-height: 1.35;
 }
 
 .comm-event-meta {
   font-size: 12px;
-  font-weight: 300;
-  color: #666;
+  font-weight: 500;
+  color: #222;
   white-space: nowrap;
 }
 
 .comm-event-caret {
   font-size: 14px;
-  font-weight: 300;
-  color: #666;
+  font-weight: 500;
+  color: #333;
   line-height: 1;
 }
 
@@ -1062,9 +1315,9 @@ button {
 .comm-event .msg-body {
   margin-top: 8px;
   font-size: 14px;
-  font-weight: 300;
+  font-weight: 500;
   line-height: 1.55;
-  color: #555;
+  color: #111;
 }
 
 .from-row {
@@ -1073,8 +1326,8 @@ button {
   justify-content: space-between;
   margin-bottom: 10px;
   font-size: 13px;
-  font-weight: 300;
-  color: #666;
+  font-weight: 500;
+  color: #333;
 }
 
 .when-row {
@@ -1087,8 +1340,8 @@ button {
 .when {
   margin: 0;
   font-size: 12px;
-  font-weight: 300;
-  color: #666;
+  font-weight: 500;
+  color: #222;
   letter-spacing: 0.02em;
 }
 
@@ -1100,15 +1353,35 @@ button {
   letter-spacing: -0.01em;
 }
 
+.msg-address {
+  margin: 10px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #000;
+}
+
 .msg-body {
   margin: 8px 0 0;
   width: 100%;
   max-width: 100%;
   font-size: 14px;
-  font-weight: 300;
+  font-weight: 500;
   line-height: 1.55;
-  color: #555;
+  color: #111;
   white-space: pre-wrap;
+}
+
+.maps-link {
+  display: inline-flex;
+  margin-top: 14px;
+  padding: 8px 14px;
+  border: 1px solid #000;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  color: #000;
+  text-decoration: none;
 }
 
 .swipe {
@@ -1146,7 +1419,7 @@ button {
   gap: 8px;
   margin-top: 20px;
   font-size: 16px;
-  font-weight: 300;
+  font-weight: 500;
 }
 
 .thread-empty {
@@ -1161,7 +1434,7 @@ button {
   margin: 0 40px;
   text-align: center;
   font-size: 16px;
-  font-weight: 300;
+  font-weight: 500;
 }
 
 button:focus-visible,

@@ -55,8 +55,9 @@ async function main() {
   await page.goto(`${base}/comm-login`, { waitUntil: "networkidle" });
   await shot(page, "final-04-comm-login.png");
 
-  // 05 Comm center (enter code)
-  await page.getByRole("textbox", { name: "Code" }).fill("123123");
+  // 05 Comm center (name + phone)
+  await page.locator('input.text-input').fill("Demo Guest");
+  await page.getByRole("textbox", { name: "Phone number" }).fill("5551234567");
   await page.getByRole("button", { name: "Enter" }).click();
   await page.waitForURL(/\/comm$/, { timeout: 8000 });
   await page.waitForTimeout(300);

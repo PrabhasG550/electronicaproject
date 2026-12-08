@@ -13,6 +13,7 @@ import {
   FinanceScreen,
   HostLoginScreen,
   HostSignupScreen,
+  InvitesScreen,
   NewCommScreen,
   SendCommsScreen,
 } from "./screens/HostScreens";
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/host" element={<DashboardScreen />} />
           <Route path="/events" element={<EventsScreen />} />
           <Route path="/finance" element={<FinanceScreen />} />
+          <Route path="/invites" element={<InvitesScreen />} />
           <Route path="/comms" element={<SendCommsScreen />} />
           <Route path="/comms/:eventId" element={<CommThreadScreen />} />
           <Route path="/comms/:eventId/new" element={<NewCommScreen />} />

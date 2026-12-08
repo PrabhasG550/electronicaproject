@@ -6,17 +6,71 @@ import cardUrl from "../assets/card.png";
 import posterUrl from "../assets/afterparty-poster.jpg";
 import { CodeBoxes, MessageList, PhoneField, PrimaryButton, Screen, useGlassEnter } from "../components/ui";
 
-function DoorTicketCard({ code, eventName }) {
+function TicketDetailsCard({
+  code,
+  eventName,
+  when,
+  venue,
+  mapsUrl,
+  dress,
+  hasTicket,
+  showAtDoor,
+  onBuyTickets,
+}) {
   return (
-    <div className="door-ticket">
-      <p className="door-ticket-label">In-person ticket</p>
-      <p className="door-ticket-event">{eventName}</p>
-      <div className="door-ticket-grow" aria-hidden="true" />
-      <p className="door-ticket-code">
-        <span>{code}</span>
+    <div className="ticket-details">
+      <p className="ticket-details-label">
+        {hasTicket ? "Your ticket / Event details" : "Invite / Event details"}
       </p>
-      <div className="door-ticket-grow" aria-hidden="true" />
-      <p className="door-ticket-hint">Show this code at the door for this event.</p>
+      <p className="ticket-details-event">{eventName}</p>
+      <dl className="ticket-details-list">
+        {hasTicket ? (
+          <div className="ticket-details-row">
+            <dt>Code</dt>
+            <dd className="ticket-details-code">{code}</dd>
+          </div>
+        ) : null}
+        <div className="ticket-details-row">
+          <dt>When</dt>
+          <dd>{when}</dd>
+        </div>
+        <div className="ticket-details-row">
+          <dt>Location</dt>
+          <dd>
+            {venue}
+            {mapsUrl ? (
+              <>
+                {" "}
+                <a className="ticket-details-maps" href={mapsUrl} target="_blank" rel="noreferrer">
+                  Open in Maps
+                </a>
+              </>
+            ) : null}
+          </dd>
+        </div>
+        <div className="ticket-details-row">
+          <dt>Dress</dt>
+          <dd>{dress}</dd>
+        </div>
+      </dl>
+      {hasTicket ? (
+        showAtDoor ? (
+          <p className="ticket-details-door">Show at door — present this code for entry.</p>
+        ) : (
+          <p className="ticket-details-door">Digital access — open Comm Center updates below.</p>
+        )
+      ) : (
+        <>
+          <p className="ticket-details-door">
+            Location unlocked with your invite. Door entry stays locked until you buy a ticket.
+          </p>
+          {onBuyTickets ? (
+            <button className="ticket-details-buy" type="button" onClick={onBuyTickets}>
+              Buy tickets
+            </button>
+          ) : null}
+        </>
+      )}
     </div>
   );
 }
@@ -24,16 +78,21 @@ function DoorTicketCard({ code, eventName }) {
 export function HomeScreen() {
   const navigate = useNavigate();
   const glass = useGlassEnter();
+  const { grantCommAccess, findInvite } = useApp();
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
+  const [noCodeHelp, setNoCodeHelp] = useState(false);
 
   function onCode(next) {
     const entered = next.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
     setCode(entered);
     setError("");
     if (entered.length < CODE_LENGTH) return;
-    if (entered === TICKET_CODE) navigate("/event", { state: { glass: true } });
-    else setError(`Enter ${TICKET_CODE}.`);
+    const invite = findInvite(entered);
+    if (invite) {
+      grantCommAccess("invite", invite.code);
+      navigate("/event", { state: { glass: true } });
+    } else setError("That invite code isn’t valid.");
   }
 
   return (
@@ -47,9 +106,25 @@ export function HomeScreen() {
           Host login
         </button>
         <div className="home-code">
-          <p id="enter-code">Enter Code</p>
+          <p id="enter-code" className="home-code-help">
+            Enter the 6 Digit Code from your Host's Invite
+          </p>
           <CodeBoxes value={code} onChange={onCode} labelledBy="enter-code" length={CODE_LENGTH} />
           {error ? <p className="note">{error}</p> : null}
+          <button
+            className="home-no-code"
+            type="button"
+            onClick={() => setNoCodeHelp((open) => !open)}
+          >
+            Don’t have a code?
+          </button>
+          {noCodeHelp ? (
+            <p className="home-no-code-detail">
+              Ask your host for the invite to unlock location and updates before you buy. Door
+              entry still needs a ticket. Already purchased? Open Comm Center with your name and
+              phone.
+            </p>
+          ) : null}
         </div>
         <button
           className="home-link home-link-comm"
@@ -66,6 +141,7 @@ export function HomeScreen() {
 export function EventScreen() {
   const navigate = useNavigate();
   const glass = useGlassEnter();
+  const { commAccess } = useApp();
 
   return (
     <div className={glass ? "glass-in event-layout" : "event-screen event-layout"}>
@@ -83,10 +159,19 @@ export function EventScreen() {
             <div className="event-copy">
               <p>{publicEvent.description}</p>
             </div>
-            <div className="cta-slot">
+            <div className="cta-slot event-cta-stack">
               <PrimaryButton onClick={() => navigate("/checkout", { state: { glass: true } })}>
                 Buy tickets
               </PrimaryButton>
+              {commAccess ? (
+                <button
+                  className="event-comms-link"
+                  type="button"
+                  onClick={() => navigate("/comm", { state: { glass: true } })}
+                >
+                  View event updates
+                </button>
+              ) : null}
             </div>
           </div>
         </div>
@@ -98,18 +183,35 @@ export function EventScreen() {
 export function CheckoutScreen() {
   const navigate = useNavigate();
   const glass = useGlassEnter();
-  const { guest, setGuest, addPurchase, grantCommAccess, ticketType, setTicketType } = useApp();
+  const { guest, setGuest, addPurchase, grantCommAccess, ticketType, setTicketType, activeInviteCode } =
+    useApp();
+  const [errors, setErrors] = useState({ name: "", phone: "" });
   const total = publicEvent.ticket + publicEvent.fee;
 
   function pay(event) {
     event.preventDefault();
+    const name = guest.name.trim();
+    const phoneDigits = guest.phone.replace(/\D/g, "");
+    const nextErrors = {
+      name: name ? "" : "Enter your name.",
+      phone:
+        phoneDigits.length === 10
+          ? ""
+          : phoneDigits.length === 0
+            ? "Enter your phone number."
+            : "Enter a 10-digit phone number.",
+    };
+    setErrors(nextErrors);
+    if (nextErrors.name || nextErrors.phone) return;
+
     addPurchase({
-      name: guest.name,
-      phone: guest.phone,
+      name,
+      phone: phoneDigits,
       ticketType,
       eventId: publicEvent.id,
+      code: activeInviteCode || TICKET_CODE,
     });
-    grantCommAccess();
+    grantCommAccess("purchase", activeInviteCode || TICKET_CODE);
     navigate("/comm", { state: { glass: true } });
   }
 
@@ -133,8 +235,12 @@ export function CheckoutScreen() {
           <input
             className="text-input"
             value={guest.name}
-            onChange={(event) => setGuest({ ...guest, name: event.target.value })}
+            onChange={(event) => {
+              setGuest({ ...guest, name: event.target.value });
+              if (errors.name) setErrors((current) => ({ ...current, name: "" }));
+            }}
           />
+          {errors.name ? <p className="note field-error">{errors.name}</p> : null}
         </label>
         <div className="field">
           <span className="field-label">
@@ -144,8 +250,12 @@ export function CheckoutScreen() {
             country={guest.country}
             phone={guest.phone}
             onCountry={(country) => setGuest({ ...guest, country })}
-            onPhone={(phone) => setGuest({ ...guest, phone })}
+            onPhone={(phone) => {
+              setGuest({ ...guest, phone });
+              if (errors.phone) setErrors((current) => ({ ...current, phone: "" }));
+            }}
           />
+          {errors.phone ? <p className="note field-error">{errors.phone}</p> : null}
           <p className="hint">Required for location sharing. Stays private. SMS rates may apply.</p>
         </div>
         <fieldset className="field ticket-type">
@@ -192,7 +302,10 @@ export function CheckoutScreen() {
             <span className="total">${total}</span>
           </div>
         </div>
-        <p className="hint">After payment you enter the Comm Center — no login step. You can also open it later with the 6-character code.</p>
+        <p className="hint">
+          After payment you unlock door entry and return to Comm Center. Invite already showed
+          location; come back later with the same name and phone.
+        </p>
       </form>
       </Screen>
     </div>
@@ -203,17 +316,23 @@ export function CommLoginScreen() {
   const navigate = useNavigate();
   const glass = useGlassEnter();
   const { guest, setGuest, grantCommAccess } = useApp();
-  const [code, setCode] = useState("");
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState({ name: "", phone: "" });
 
   function submit(event) {
     event.preventDefault();
-    const entered = code.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
-    if (entered !== TICKET_CODE) {
-      setError(`Enter ${TICKET_CODE}.`);
-      return;
-    }
-    grantCommAccess();
+    const name = guest.name.trim();
+    const phoneDigits = guest.phone.replace(/\D/g, "");
+    const nextErrors = {
+      name: name ? "" : "Enter the name from your ticket purchase.",
+      phone:
+        phoneDigits.length === 10
+          ? ""
+          : "Enter the 10-digit phone from your ticket purchase.",
+    };
+    setErrors(nextErrors);
+    if (nextErrors.name || nextErrors.phone) return;
+
+    grantCommAccess("account");
     navigate("/comm", { state: { glass: true } });
   }
 
@@ -229,14 +348,19 @@ export function CommLoginScreen() {
         }
       >
       <h1 className="screen-title">Comm Center</h1>
+      <p className="screen-hint">Sign in with the name and phone from your purchase to see all your events.</p>
       <form id="comm-login" className="stack login" onSubmit={submit}>
         <label className="field">
           <span className="field-label">Name</span>
           <input
             className="text-input"
             value={guest.name}
-            onChange={(event) => setGuest({ ...guest, name: event.target.value })}
+            onChange={(event) => {
+              setGuest({ ...guest, name: event.target.value });
+              if (errors.name) setErrors((current) => ({ ...current, name: "" }));
+            }}
           />
+          {errors.name ? <p className="note field-error">{errors.name}</p> : null}
         </label>
         <div className="field">
           <span className="field-label">Phone</span>
@@ -244,17 +368,14 @@ export function CommLoginScreen() {
             country={guest.country}
             phone={guest.phone}
             onCountry={(country) => setGuest({ ...guest, country })}
-            onPhone={(phone) => setGuest({ ...guest, phone })}
+            onPhone={(phone) => {
+              setGuest({ ...guest, phone });
+              if (errors.phone) setErrors((current) => ({ ...current, phone: "" }));
+            }}
           />
+          {errors.phone ? <p className="note field-error">{errors.phone}</p> : null}
           <p className="hint">Update your phone number here if it has changed.</p>
         </div>
-        <div className="field">
-          <span className="field-label" id="login-code">
-            Code
-          </span>
-          <CodeBoxes value={code} onChange={setCode} labelledBy="login-code" length={CODE_LENGTH} />
-        </div>
-        {error ? <p className="note">{error}</p> : null}
       </form>
       </Screen>
     </div>
@@ -262,12 +383,23 @@ export function CommLoginScreen() {
 }
 
 export function CommCenterScreen() {
+  const navigate = useNavigate();
   const glass = useGlassEnter();
-  const { messages, toggleRead, commAccess, ticketType, purchases } = useApp();
-  const grouped = allEvents
+  const { messages, toggleRead, commAccess, accessSource, ticketType, purchases, activeInviteCode } =
+    useApp();
+  const hasTicket = purchases.length > 0 || accessSource === "purchase" || accessSource === "account";
+  const inviteOnly = accessSource === "invite" && purchases.length === 0;
+  const visibleEvents = inviteOnly
+    ? allEvents.filter((event) => event.id === publicEvent.id)
+    : allEvents;
+  const grouped = visibleEvents
     .map((event) => ({
       event,
-      thread: messages.filter((message) => message.eventId === event.id),
+      thread: messages.filter((message) => {
+        if (message.eventId !== event.id) return false;
+        if (inviteOnly && message.id === "ticket") return false;
+        return true;
+      }),
     }))
     .filter((group) => group.thread.length > 0);
   const [openId, setOpenId] = useState(() => {
@@ -275,12 +407,13 @@ export function CommCenterScreen() {
     return withUnread?.event.id ?? grouped[0]?.event.id ?? null;
   });
   const latestPurchase = purchases[purchases.length - 1];
-  const showDoorTicket = (latestPurchase?.ticketType ?? ticketType) !== "digital";
+  const showAtDoor = hasTicket && (latestPurchase?.ticketType ?? ticketType) !== "digital";
   const ticketEventId = latestPurchase?.eventId || publicEvent.id;
   const ticketEvent =
     allEvents.find((event) => event.id === ticketEventId) ||
     allEvents.find((event) => event.id === publicEvent.id);
   const ticketEventName = ticketEvent?.name || publicEvent.title.replace(/\n/g, " ");
+  const doorCode = latestPurchase?.code || activeInviteCode || TICKET_CODE;
 
   if (!commAccess) return <Navigate to="/comm-login" replace />;
 
@@ -288,7 +421,21 @@ export function CommCenterScreen() {
     <div className={glass ? "glass-in" : "event-screen"}>
       <Screen backTo="/" backLabel="enter new event" backState={{ glass: true }}>
         <h1 className="screen-title">Comm Center</h1>
-        {showDoorTicket ? <DoorTicketCard code={TICKET_CODE} eventName={ticketEventName} /> : null}
+        <TicketDetailsCard
+          code={doorCode}
+          eventName={ticketEventName}
+          when={publicEvent.when}
+          venue={publicEvent.venue}
+          mapsUrl={publicEvent.mapsUrl}
+          dress={publicEvent.dress}
+          hasTicket={!inviteOnly && hasTicket}
+          showAtDoor={showAtDoor}
+          onBuyTickets={
+            inviteOnly
+              ? () => navigate("/event", { state: { glass: true } })
+              : undefined
+          }
+        />
         {grouped.length === 0 ? (
           <div className="thread-empty">
             <p className="empty-copy">No comms yet.</p>

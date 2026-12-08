@@ -1,7 +1,17 @@
 import { createContext, useContext, useMemo, useState } from "react";
+import { hostEvents as seedHostEvents } from "./data";
 
 export const TICKET_CODE = "123123";
-export const CODE_LENGTH = TICKET_CODE.length;
+export const CODE_LENGTH = 6;
+
+function makeInviteCode(existing) {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let next = "";
+  do {
+    next = Array.from({ length: CODE_LENGTH }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join("");
+  } while (existing.some((invite) => invite.code === next));
+  return next;
+}
 
 export const COMM_GUEST = {
   name: "",
@@ -32,7 +42,10 @@ const INITIAL_MESSAGES = [
     eventId: "afterparty",
     date: "10/19/2026 - 10:23 AM",
     subject: "Location",
-    body: "Latitude: 36.3585\nLongitude: -94.2098\n\nCome up the first flight of stairs next to the yellow street light. Have your ticket ready.",
+    body: "214 W Dickson St, Fayetteville, AR 72701\n\nCome up the first flight of stairs next to the yellow street light. Have your ticket ready.",
+    mapsUrl:
+      "https://www.google.com/maps/search/?api=1&query=214+W+Dickson+St,+Fayetteville,+AR+72701",
+    address: "214 W Dickson St, Fayetteville, AR 72701",
     unread: true,
   },
   {
@@ -78,8 +91,22 @@ export function AppState({ children }) {
   const [hosts, setHosts] = useState([HOST]);
   const [purchases, setPurchases] = useState([]);
   const [commAccess, setCommAccess] = useState(false);
+  const [accessSource, setAccessSource] = useState(null);
+  const [activeInviteCode, setActiveInviteCode] = useState(TICKET_CODE);
   const [currency, setCurrency] = useState("USD");
   const [ticketType, setTicketType] = useState("door");
+  const [inviteCodes, setInviteCodes] = useState([
+    {
+      id: "invite-default",
+      code: TICKET_CODE,
+      eventId: "afterparty",
+      createdAt: "11/15/2026 - 12:00 PM",
+    },
+  ]);
+  const [eventsByStatus, setEventsByStatus] = useState({
+    upcoming: [...seedHostEvents.upcoming],
+    past: [...seedHostEvents.past],
+  });
 
   const api = useMemo(
     () => ({
@@ -91,10 +118,14 @@ export function AppState({ children }) {
       hosts,
       purchases,
       commAccess,
+      accessSource,
+      activeInviteCode,
       currency,
       setCurrency,
       ticketType,
       setTicketType,
+      inviteCodes,
+      eventsByStatus,
       toggleRead(id) {
         setMessages((current) =>
           current.map((message) =>
@@ -108,21 +139,72 @@ export function AppState({ children }) {
       registerHost(host) {
         setHosts((current) => [...current, host]);
       },
-      addPurchase({ name, phone, ticketType: kind, eventId }) {
+      generateInviteCode(eventId, count = 1) {
+        const upcoming = eventsByStatus.upcoming.some((event) => event.id === eventId);
+        if (!upcoming) return [];
+        const amount = Math.max(1, Math.min(50, Math.floor(Number(count) || 1)));
+        const created = [];
+        const existing = [...inviteCodes];
+        const stamp = formatStamp(new Date());
+        for (let index = 0; index < amount; index += 1) {
+          const code = makeInviteCode(existing);
+          const invite = {
+            id: `invite-${Date.now()}-${index}`,
+            code,
+            eventId: eventId || "afterparty",
+            createdAt: stamp,
+          };
+          existing.unshift(invite);
+          created.push(invite);
+        }
+        setInviteCodes((current) => [...created, ...current]);
+        return created;
+      },
+      rescheduleEvent(eventId) {
+        setEventsByStatus((current) => {
+          const event = current.past.find((item) => item.id === eventId);
+          if (!event) return current;
+          return {
+            upcoming: [event, ...current.upcoming],
+            past: current.past.filter((item) => item.id !== eventId),
+          };
+        });
+      },
+      findInvite(code) {
+        const cleaned = code.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+        return inviteCodes.find((invite) => invite.code.toUpperCase() === cleaned) || null;
+      },
+      addPurchase({ name, phone, ticketType: kind, eventId, code }) {
         const ticket = {
           name: name.trim(),
           phone: phone.replace(/\D/g, ""),
-          code: TICKET_CODE,
+          code: code || activeInviteCode || TICKET_CODE,
           ticketType: kind || "door",
           eventId: eventId || "afterparty",
         };
         setPurchases((current) => [...current, ticket]);
+        setAccessSource("purchase");
       },
-      grantCommAccess() {
+      grantCommAccess(source = "account", inviteCode = null) {
         setCommAccess(true);
+        setAccessSource(source);
+        if (inviteCode) setActiveInviteCode(inviteCode);
       },
     }),
-    [messages, guest, hostDraft, hosts, purchases, commAccess, currency, ticketType],
+    [
+      messages,
+      guest,
+      hostDraft,
+      hosts,
+      purchases,
+      commAccess,
+      accessSource,
+      activeInviteCode,
+      currency,
+      ticketType,
+      inviteCodes,
+      eventsByStatus,
+    ],
   );
 
   return <AppContext.Provider value={api}>{children}</AppContext.Provider>;

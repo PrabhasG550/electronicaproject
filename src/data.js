@@ -3,6 +3,10 @@ export const publicEvent = {
   title: "MumbaiAndarground \nAfterparty",
   when: "Sat · doors 11p · invite only",
   lineup: "MAG · guests TBA",
+  venue: "214 W Dickson St, Fayetteville, AR 72701",
+  mapsUrl:
+    "https://www.google.com/maps/search/?api=1&query=214+W+Dickson+St,+Fayetteville,+AR+72701",
+  dress: "All black — come prepared for darkness.",
   description:
     "The MumbaiAndarground Afterparty. Come prepared. Bring the light. Bring your heart. \n\nAddress and Info will be sent after buying ticket purchase. \n\nContact Info is required. All information will remain private.",
   ticket: 18,
