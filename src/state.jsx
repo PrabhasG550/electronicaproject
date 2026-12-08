@@ -26,8 +26,8 @@ export const CURRENCIES = [
 ];
 
 export const HOST = {
-  email: "MumbaiAndarground@gmail.com",
-  password: "********************************",
+  email: "electronica@gmail.com",
+  password: "electronica12",
 };
 
 export const HOST_DRAFT = {
@@ -89,6 +89,7 @@ export function AppState({ children }) {
   const [guest, setGuest] = useState(COMM_GUEST);
   const [hostDraft, setHostDraft] = useState(HOST_DRAFT);
   const [hosts, setHosts] = useState([HOST]);
+  const [hostAuthenticated, setHostAuthenticated] = useState(false);
   const [purchases, setPurchases] = useState([]);
   const [commAccess, setCommAccess] = useState(false);
   const [accessSource, setAccessSource] = useState(null);
@@ -116,6 +117,7 @@ export function AppState({ children }) {
       hostDraft,
       setHostDraft,
       hosts,
+      hostAuthenticated,
       purchases,
       commAccess,
       accessSource,
@@ -136,8 +138,24 @@ export function AppState({ children }) {
       addMessage(message) {
         setMessages((current) => [{ ...message, unread: true }, ...current]);
       },
+      loginHost({ email, password }) {
+        const cleanedEmail = email.trim().toLowerCase();
+        const match = hosts.find(
+          (host) => host.email.trim().toLowerCase() === cleanedEmail && host.password === password,
+        );
+        if (!match) return false;
+        setHostAuthenticated(true);
+        setHostDraft(HOST_DRAFT);
+        return true;
+      },
+      logoutHost() {
+        setHostAuthenticated(false);
+        setHostDraft(HOST_DRAFT);
+      },
       registerHost(host) {
         setHosts((current) => [...current, host]);
+        setHostAuthenticated(true);
+        setHostDraft(HOST_DRAFT);
       },
       generateInviteCode(eventId, count = 1) {
         const upcoming = eventsByStatus.upcoming.some((event) => event.id === eventId);
@@ -196,6 +214,7 @@ export function AppState({ children }) {
       guest,
       hostDraft,
       hosts,
+      hostAuthenticated,
       purchases,
       commAccess,
       accessSource,

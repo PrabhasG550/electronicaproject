@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { CURRENCIES, formatStamp, useApp } from "../state";
 import posterUrl from "../assets/afterparty-poster.jpg";
 import { Caret, MessageList, PrimaryButton, Screen, useGlassEnter } from "../components/ui";
@@ -11,10 +11,24 @@ const EVENT_THUMBS = {
 export function HostLoginScreen() {
   const navigate = useNavigate();
   const glass = useGlassEnter();
-  const { hostDraft, setHostDraft } = useApp();
+  const { hostAuthenticated, hostDraft, setHostDraft, loginHost } = useApp();
+  const [error, setError] = useState("");
+
+  if (hostAuthenticated) {
+    return <Navigate to="/host" replace />;
+  }
 
   function submit(event) {
     event.preventDefault();
+    const ok = loginHost({
+      email: hostDraft.email,
+      password: hostDraft.password,
+    });
+    if (!ok) {
+      setError("Email or password is incorrect.");
+      return;
+    }
+    setError("");
     navigate("/host");
   }
 
@@ -40,19 +54,29 @@ export function HostLoginScreen() {
           <span className="field-label">Email</span>
           <input
             className="text-input"
-            type="text"
+            type="email"
+            autoComplete="username"
             value={hostDraft.email}
-            onChange={(event) => setHostDraft({ ...hostDraft, email: event.target.value })}
+            onChange={(event) => {
+              setError("");
+              setHostDraft({ ...hostDraft, email: event.target.value });
+            }}
           />
         </label>
         <label className="field">
           <span className="field-label">Password</span>
           <input
             className="text-input"
+            type="password"
+            autoComplete="current-password"
             value={hostDraft.password}
-            onChange={(event) => setHostDraft({ ...hostDraft, password: event.target.value })}
+            onChange={(event) => {
+              setError("");
+              setHostDraft({ ...hostDraft, password: event.target.value });
+            }}
           />
         </label>
+        {error ? <p className="note field-error">{error}</p> : null}
       </form>
       </Screen>
     </div>
